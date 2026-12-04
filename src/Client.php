@@ -30,5 +30,9 @@ class Client
             // Never print request headers, credentials, or a server's arbitrary response body.
             throw new RuntimeException('GuardLMS rejected inventory (HTTP '.$response->status().'). Check the website URL and inventory key.');
         }
+
+        if ($response->json('data.stale') === true) {
+            throw new StaleInventoryException('GuardLMS already has a newer inventory. Check the server clock and retry.');
+        }
     }
 }

@@ -269,6 +269,7 @@ revokes the previous inventory key immediately.
 | `guardlms:push` is unavailable | Install the package as a production dependency and run `php artisan package:discover`. |
 | Inventory collection fails | Run `--dry-run`; confirm `composer.lock` is readable, the site URL uses HTTPS and any configured outdated report is valid and less than 24 hours old. |
 | The push fails after collection | Check API reachability, TLS trust, key expiry and that `GUARDLMS_API_KEY` contains the website-bound `data.token`. |
+| GuardLMS already has a newer inventory | Check the reporting server's clock and retry. GuardLMS retains the newer snapshot. |
 | The API rejects the site URL | Copy `data.siteurl` exactly into `GUARDLMS_SITE_URL`, then refresh cached configuration. |
 | Setup rejects `platform: laravel`, or the push endpoint returns 404 | Confirm the GuardLMS API has Laravel inventory support deployed. |
 | No automatic pushes appear | Set `GUARDLMS_ENABLED=true`, refresh configuration, inspect `schedule:list` and check the server's scheduler cron entry. |

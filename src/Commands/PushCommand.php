@@ -4,6 +4,7 @@ namespace GuardLms\Laravel\Commands;
 
 use GuardLms\Laravel\Client;
 use GuardLms\Laravel\Inventory;
+use GuardLms\Laravel\StaleInventoryException;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -25,6 +26,10 @@ class PushCommand extends Command
             }
 
             return self::SUCCESS;
+        } catch (StaleInventoryException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
         } catch (Throwable $e) {
             // HTTP exceptions may contain Authorization headers. Do not log the exception.
             $this->error('GuardLMS inventory push failed. Check configuration, connectivity and the outdated report.');
