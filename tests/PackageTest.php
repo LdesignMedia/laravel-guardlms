@@ -126,6 +126,28 @@ class PackageTest extends TestCase
         }
     }
 
+    public function test_push_command_reports_a_stale_receipt_as_failure(): void
+    {
+        $this->app->instance(Inventory::class, $this->inventory());
+        $http = $this->app->make(Factory::class);
+        $http->fake(['*' => $http->response(['data' => ['stale' => true, 'components_upserted' => 0]], 200)]);
+
+        $this->artisan('guardlms:push')
+            ->doesntExpectOutput('GuardLMS inventory received.')
+            ->expectsOutput('GuardLMS already has a newer inventory. Check the server clock and retry.')
+            ->assertExitCode(1);
+        $http->assertSentCount(1);
+    }
+
+    public function test_push_command_reports_an_accepted_receipt_as_success(): void
+    {
+        $this->app->instance(Inventory::class, $this->inventory());
+        $http = $this->app->make(Factory::class);
+        $http->fake(['*' => $http->response(['data' => ['stale' => false, 'components_upserted' => 1]], 200)]);
+
+        $this->artisan('guardlms:push')->expectsOutput('GuardLMS inventory received.')->assertExitCode(0);
+    }
+
     public function test_redirect_response_is_failure_and_body_is_not_exposed(): void
     {
         $http = $this->app->make(Factory::class);
