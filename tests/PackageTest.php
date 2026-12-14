@@ -106,7 +106,7 @@ class PackageTest extends TestCase
     public function test_push_uses_website_key_and_never_follows_redirects(): void
     {
         $http = $this->app->make(Factory::class);
-        $http->fake(['*' => $http->response(['message' => 'Inventory received.'], 200)]);
+        $http->fake(['*' => $http->response(['data' => ['stale' => false]], 200)]);
         $this->app->make(Client::class)->push(['siteurl' => 'https://laravel.example.com']);
         $http->assertSent(fn ($request) => $request->url() === 'https://dashboard.guardlms.com/api/externalpush/laravel'
             && $request->hasHeader('Authorization', 'Bearer secret-test-key'));
@@ -124,6 +124,17 @@ class PackageTest extends TestCase
         } catch (RuntimeException $e) {
             $http->assertNothingSent();
         }
+    }
+
+    public function test_html_response_cannot_confirm_inventory_delivery(): void
+    {
+        $this->app->instance(Inventory::class, $this->inventory());
+        $http = $this->app->make(Factory::class);
+        $http->fake(['*' => $http->response('<html>Maintenance</html>', 200)]);
+
+        $this->artisan('guardlms:push')
+            ->doesntExpectOutput('GuardLMS inventory received.')
+            ->assertExitCode(1);
     }
 
     public function test_push_command_reports_a_stale_receipt_as_failure(): void
@@ -169,7 +180,7 @@ class PackageTest extends TestCase
         $http->fake(function ($request, $requestOptions) use ($http, &$options) {
             $options = $requestOptions;
 
-            return $http->response([], 200);
+            return $http->response(['data' => ['stale' => false]], 200);
         });
         $this->app->make(Client::class)->push([]);
         $this->assertTrue($options['verify']);
@@ -184,7 +195,7 @@ class PackageTest extends TestCase
         $http->fake(function ($request, $requestOptions) use ($http, &$options) {
             $options = $requestOptions;
 
-            return $http->response([], 200);
+            return $http->response(['data' => ['stale' => false]], 200);
         });
         $this->app->make(Client::class)->push([]);
         $this->assertSame('/trusted/custom-ca.pem', $options['verify']);
