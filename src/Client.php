@@ -31,7 +31,11 @@ class Client
             throw new RuntimeException('GuardLMS rejected inventory (HTTP '.$response->status().'). Check the website URL and inventory key.');
         }
 
-        if ($response->json('data.stale') === true) {
+        $stale = $response->json('data.stale');
+        if (! is_bool($stale)) {
+            throw new RuntimeException('GuardLMS did not return an inventory receipt.');
+        }
+        if ($stale) {
             throw new StaleInventoryException('GuardLMS already has a newer inventory. Check the server clock and retry.');
         }
     }
