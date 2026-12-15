@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Return a nonzero exit code when GuardLMS ignores an older inventory.
+- Require a valid receipt before reporting success, including when a proxy returns an HTML page with HTTP 200.
+
 ## 0.1.1
 
 Security hardening following a complete package source audit. The audit found no
